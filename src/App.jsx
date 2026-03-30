@@ -127,8 +127,6 @@ export default function App() {
   const lastFetchedTime = useRef(0)
 
 useEffect(() => {
-  
-
   if (query.length < 3) {
     setMovies([]);
     setError("");
@@ -151,7 +149,7 @@ useEffect(() => {
   }
 
   const now = Date.now();
-  const THROTTLE_DELAY = 1000;
+  const THROTTLE_DELAY = 500;
 
   if (now - lastFetchedTime.current > THROTTLE_DELAY){
     fetchMovies()
