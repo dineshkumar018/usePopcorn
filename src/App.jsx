@@ -90,72 +90,79 @@ export default function App() {
 
 // useeffect with the debouncing
 
-//  useEffect(() => {
+ useEffect(() => {
+   const controller = new AbortController(); 
   
-//   if (query.length < 3) {
-//     setMovies([]);
-//     setError("");
-//     return;
-//   }
-//   async function fetchMovies() {
-//     try {
-//       setIsLoading(true);
-//       setError("")
-//       const res = await fetch(`https://www.omdbapi.com/?apikey=93094283&s=${query}`);
-//       const data = await res.json();
-//       if(data.Response === "False") throw new Error("Movies not Found")
-
-//       setMovies(data.Search);
-//     } catch (error) {
-     
-//         setError(error.message);
-      
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   }
-//   // apply debouncing wait for 500ms after the last keystrokes
-//     const timerId = setTimeout(() =>{
-//       fetchMovies();
-//     },1000)
-//   return ()=> clearTimeout(timerId)
-  
-
-// }, [query]);
-
-// useeffect with throttling 
-  const lastFetchedTime = useRef(0)
-
-useEffect(() => {
   if (query.length < 3) {
     setMovies([]);
     setError("");
     return;
   }
-
   async function fetchMovies() {
     try {
       setIsLoading(true);
-      setError("");
+      setError("")
       const res = await fetch(`https://www.omdbapi.com/?apikey=93094283&s=${query}`);
       const data = await res.json();
-      if (data.Response === "False") throw new Error("Movies not Found");
+      if(data.Response === "False") {
+        setMovies([]);
+        setError("No movies found");
+        return;
+      }
       setMovies(data.Search);
     } catch (error) {
-      setError(error.message);
+     
+       if (error.name !== "AbortError") {
+        setError("Something went wrong");
+      }
     } finally {
       setIsLoading(false);
     }
   }
-
-  const now = Date.now();
-  const THROTTLE_DELAY = 500;
-
-  if (now - lastFetchedTime.current > THROTTLE_DELAY){
-    fetchMovies()
-    lastFetchedTime.current = now
+  // apply debouncing wait for 500ms after the last keystrokes
+    const timerId = setTimeout(() =>{
+      fetchMovies();
+    },1000)
+  return ()=> {clearTimeout(timerId)
+    controller.abort();
   }
+  
+
 }, [query]);
+
+// useeffect with throttling 
+//   const lastFetchedTime = useRef(0)
+
+// useEffect(() => {
+//   if (query.length < 3) {
+//     setMovies([]);
+//     setError("");
+//     return;
+//   }
+
+//   async function fetchMovies() {
+//     try {
+//       setIsLoading(true);
+//       setError("");
+//       const res = await fetch(`https://www.omdbapi.com/?apikey=93094283&s=${query}`);
+//       const data = await res.json();
+//       if (data.Response === "False") throw new Error("Movies not Found");
+//       setMovies(data.Search);
+//     } catch (error) {
+//       setError(error.message);
+//     } finally {
+//       setIsLoading(false);
+//     }
+//   }
+
+//   const now = Date.now();
+//   const THROTTLE_DELAY = 500;
+
+//   if (now - lastFetchedTime.current > THROTTLE_DELAY){
+//     fetchMovies()
+//     lastFetchedTime.current = now
+//   }
+// }, [query]);
 
   function handleSelectMovie(id) {
     setSelectedId((selectedId) => (id === selectedId ? null : id));
